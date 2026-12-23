@@ -7,7 +7,7 @@ import { Header } from '@/components/Header';
 import { Cover, Category, Length, plainText } from '@/components/Story';
 
 export const Route = createFileRoute('/')({ component: Library });
-const tabs = { all: 'All stories', single: 'Standalone', multi: 'Serials' };
+const tabs = { all: 'All Stories', single: 'Single Chapter', multi: 'Multi-Chapter' };
 function StoryRow({ story }: { story: Story }) {
   return (
     <Link to="/stories/$slug" params={{ slug: story.slug }} className="story">

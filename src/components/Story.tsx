@@ -29,7 +29,7 @@ export function Category({ story }: { story: Story }) {
 export function Length({ story }: { story: Story }) {
   return (
     <>
-      {story.format === 'single' ? 'Standalone' : `${story.chapter_count} chapter${story.chapter_count === 1 ? '' : 's'}`} &nbsp;·&nbsp;{' '}
+      {story.format === 'single' ? 'Single Chapter' : `${story.chapter_count} chapter${story.chapter_count === 1 ? '' : 's'}`} &nbsp;·&nbsp;{' '}
       {story.minutes} min
     </>
   );

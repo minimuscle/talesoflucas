@@ -63,6 +63,14 @@ test('gates the library, navigates serials and standalone stories, filters and c
       await vi.waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
       document.querySelector<HTMLElement>(selector)!.click();
     }
+    expect(Array.from(document.querySelectorAll('.library__tabs button'), (button) => button.textContent)).toEqual([
+      'All Stories',
+      'Single Chapter',
+      'Multi-Chapter',
+    ]);
+    await click('.library__tabs button:nth-child(2)');
+    await vi.waitFor(() => expect(document.querySelectorAll('.story')).toHaveLength(1));
+    expect(document.querySelector('.story .info')?.textContent).toContain('Single Chapter');
     await click('.library__tabs button:last-child');
     await click('a[href="/stories/test"]');
     await click('.contents__chapter');

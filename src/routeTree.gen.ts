@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
+import { Route as StoriesSlugIndexRouteImport } from './routes/stories.$slug.index';
+import { Route as StoriesSlugChapterRouteImport } from './routes/stories.$slug.$chapter';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any);
+const StoriesSlugIndexRoute = StoriesSlugIndexRouteImport.update({
+  id: '/stories/$slug/',
+  path: '/stories/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const StoriesSlugChapterRoute = StoriesSlugChapterRouteImport.update({
+  id: '/stories/$slug/$chapter',
+  path: '/stories/$slug/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
+  '/stories/$slug/$chapter': typeof StoriesSlugChapterRoute;
+  '/stories/$slug/': typeof StoriesSlugIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
+  '/stories/$slug/$chapter': typeof StoriesSlugChapterRoute;
+  '/stories/$slug': typeof StoriesSlugIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
+  '/stories/$slug/$chapter': typeof StoriesSlugChapterRoute;
+  '/stories/$slug/': typeof StoriesSlugIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/';
+  fullPaths: '/' | '/stories/$slug/$chapter' | '/stories/$slug/';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/';
-  id: '__root__' | '/';
+  to: '/' | '/stories/$slug/$chapter' | '/stories/$slug';
+  id: '__root__' | '/' | '/stories/$slug/$chapter' | '/stories/$slug/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  StoriesSlugChapterRoute: typeof StoriesSlugChapterRoute;
+  StoriesSlugIndexRoute: typeof StoriesSlugIndexRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/stories/$slug/': {
+      id: '/stories/$slug/';
+      path: '/stories/$slug';
+      fullPath: '/stories/$slug/';
+      preLoaderRoute: typeof StoriesSlugIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/stories/$slug/$chapter': {
+      id: '/stories/$slug/$chapter';
+      path: '/stories/$slug/$chapter';
+      fullPath: '/stories/$slug/$chapter';
+      preLoaderRoute: typeof StoriesSlugChapterRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StoriesSlugChapterRoute: StoriesSlugChapterRoute,
+  StoriesSlugIndexRoute: StoriesSlugIndexRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

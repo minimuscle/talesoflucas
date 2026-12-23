@@ -1,17 +1,93 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from 'vitest';
 
-test('boots the blank home route without fetching reader content', async () => {
+test('gates the library, navigates serials and standalone stories, filters and clears expired access', async () => {
   document.body.innerHTML = '<div id="root"></div>';
-  const fetch = vi.fn();
-  vi.stubGlobal('fetch', fetch);
+  const api = vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/access')) {
+      expect(init.method).toBe('POST');
+      expect(JSON.parse(String(init.body))).toEqual({ over18: true });
+      return Response.json({ token: 'test-confirmation', expires: Math.floor(Date.now() / 1000) + 3600 });
+    }
+    expect(new Headers(init.headers).get('X-DD-Access')).toBe('test-confirmation');
+    const story = {
+      title: 'Test collection',
+      slug: 'test',
+      genres: [{ name: 'Mystery', slug: 'mystery' }],
+      format: 'multi',
+      adult: true,
+      chapter_count: 3,
+      minutes: 25,
+      synopsis: '<p>A fictional harbour</p>',
+      state: 'ongoing',
+      updated: '2026-01-01 00:00:00',
+      cover: null,
+    };
+    const chapter = { number: 1, title: 'Opening chapter', minutes: 5, adult: true };
+    if (url.endsWith('/test/chapters/1'))
+      return Response.json({
+        ...chapter,
+        content: '<p>On the shore.</p><script>bad()</script><img src="/leak">',
+        before: '',
+        after: '',
+        next: null,
+        previous: null,
+      });
+    if (url.endsWith('/test')) return Response.json({ ...story, chapters: [chapter] });
+    if (url.endsWith('/other'))
+      return Response.json({
+        ...story,
+        slug: 'other',
+        title: 'Another tale',
+        format: 'single',
+        adult: false,
+        chapters: [],
+        content: '',
+      });
+    return Response.json(url.includes('sfw=1') ? [] : [story, { ...story, title: 'Another tale', slug: 'other', adult: false, format: 'single' }]);
+  });
+  vi.stubGlobal('fetch', api);
   vi.stubGlobal('scrollTo', vi.fn());
   try {
     await import('./main');
-    await vi.waitFor(() => expect(document.querySelector('main.site__main')).not.toBeNull());
-    expect(document.body.textContent?.trim()).toBe('');
-    expect(fetch).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('I’m over 18'));
+    expect(api).not.toHaveBeenCalled();
+    expect(document.querySelector('a[href="https://www.google.com/"]')).toBeTruthy();
+    document.querySelector<HTMLButtonElement>('.gate__enter')!.click();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Story library'));
+    expect(sessionStorage.getItem('tol:access')).toContain('test-confirmation');
+    await vi.waitFor(() => expect(document.querySelectorAll('.story')).toHaveLength(2));
+    expect(document.querySelector('.badge')?.textContent).toBe('18+');
+    expect(document.querySelector('a[href="/stories/test"]')).toBeTruthy();
+    async function click(selector: string) {
+      await vi.waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
+      document.querySelector<HTMLElement>(selector)!.click();
+    }
+    await click('.library__tabs button:last-child');
+    await click('a[href="/stories/test"]');
+    await click('.contents__chapter');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
+    expect(document.querySelector('.prose script,.prose img')).toBeNull();
+    await click('.reader__back');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Resume chapter 1'));
+    await click('.contents__back');
+    await vi.waitFor(() => expect(document.querySelector('.library__tabs button:last-child')?.getAttribute('aria-pressed')).toBe('true'));
+    await click('.library__tabs button:first-child');
+    await click('a[href="/stories/other"]');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('This story has no text yet.'));
+    await click('.reader__back');
+    await vi.waitFor(() => expect(document.querySelector('.library__toggle')).toBeTruthy());
+    document.querySelector<HTMLButtonElement>('.library__toggle')!.click();
+    await vi.waitFor(() => expect(document.querySelector('input[type=checkbox]')).toBeTruthy());
+    document.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('No matching stories'));
+    expect(api.mock.calls.at(-1)?.[0]).toContain('sfw=1');
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 4000000);
+    window.dispatchEvent(new Event('pageshow'));
+    await vi.waitFor(() => expect(document.body.textContent).toContain('I’m over 18'));
+    expect(sessionStorage.getItem('tol:access')).toBeNull();
   } finally {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   }
 });

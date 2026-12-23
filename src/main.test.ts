@@ -33,7 +33,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
         next: null,
         previous: null,
       });
-    if (url.endsWith('/test')) return Response.json({ ...story, chapters: [chapter] });
+    if (url.endsWith('/test')) return Response.json({ ...story, chapters: [chapter, { ...chapter, number: 3, title: 'Return' }] });
     if (url.endsWith('/other'))
       return Response.json({
         ...story,
@@ -81,6 +81,10 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await click('.contents__chapter');
     await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
     expect(document.querySelector('.prose script,.prose img')).toBeNull();
+    expect(document.querySelector('.bookshelf .cover')).toBeTruthy();
+    expect(document.querySelector('.bookshelf__book')?.textContent).toContain('Test collection');
+    expect(document.querySelector('.bookshelf [aria-current="page"]')?.textContent).toContain('Opening chapter');
+    expect(document.querySelector('.bookshelf a[href="/stories/test/3"]')?.textContent).toContain('Return');
     await click('.reader__back');
     await vi.waitFor(() => expect(document.body.textContent).toContain('Resume chapter 1'));
     await click('.contents__back');

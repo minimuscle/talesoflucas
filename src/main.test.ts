@@ -44,7 +44,9 @@ test('gates the library, navigates serials and standalone stories, filters and c
         chapters: [],
         content: '',
       });
-    return Response.json(url.includes('sfw=1') ? [] : [story, { ...story, title: 'Another tale', slug: 'other', adult: false, format: 'single' }]);
+    return Response.json(
+      url.includes('sfw=1') ? [] : [story, { ...story, title: 'Another tale', slug: 'other', adult: false, format: 'single', state: 'complete' }],
+    );
   });
   vi.stubGlobal('fetch', api);
   vi.stubGlobal('scrollTo', vi.fn());
@@ -59,6 +61,8 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await vi.waitFor(() => expect(document.querySelectorAll('.story')).toHaveLength(2));
     expect(document.querySelector('.badge')?.textContent).toBe('18+');
     expect(document.querySelector('a[href="/stories/test"]')).toBeTruthy();
+    expect(document.querySelector('.story .status--ongoing')?.textContent).toBe('Ongoing');
+    expect(document.querySelector('.story .status--complete')?.textContent).toBe('Completed');
     async function click(selector: string) {
       await vi.waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
       document.querySelector<HTMLElement>(selector)!.click();
@@ -73,6 +77,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     expect(document.querySelector('.story .info')?.textContent).toContain('Single Chapter');
     await click('.library__tabs button:last-child');
     await click('a[href="/stories/test"]');
+    await vi.waitFor(() => expect(document.querySelector('.summary .status--ongoing')?.textContent).toBe('Ongoing'));
     await click('.contents__chapter');
     await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
     expect(document.querySelector('.prose script,.prose img')).toBeNull();

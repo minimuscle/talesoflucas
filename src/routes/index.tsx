@@ -4,7 +4,7 @@ import { useLibraryFilters } from '@/components/LibraryFilters';
 import { useCatalogue, type Story } from '@/api/stories';
 import { useAccess } from '@/components/AccessGate';
 import { Header } from '@/components/Header';
-import { Cover, Category, Length, plainText } from '@/components/Story';
+import { Cover, Category, StoryInfo, plainText } from '@/components/Story';
 
 export const Route = createFileRoute('/')({ component: Library });
 const tabs = { all: 'All Stories', single: 'Single Chapter', multi: 'Multi-Chapter' };
@@ -16,9 +16,7 @@ function StoryRow({ story }: { story: Story }) {
         <Category story={story} />
         <h2>{story.title}</h2>
         <p>{plainText(story.synopsis)}</p>
-        <div className="info">
-          <Length story={story} />
-        </div>
+        <StoryInfo story={story} />
       </div>
     </Link>
   );

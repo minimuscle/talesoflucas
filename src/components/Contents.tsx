@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronRight, ArrowRight, ArrowLeft } from 'lucide-react';
 import { usePreference } from '@/preferences';
 import type { Details } from '@/api/stories';
-import { Category, Cover, Length, plainText } from './Story';
+import { Category, Cover, StoryInfo, plainText } from './Story';
 import { Header } from './Header';
 
 export function Contents({ story }: { story: Details }) {
@@ -23,9 +23,7 @@ export function Contents({ story }: { story: Details }) {
             <div>
               <Category story={story} />
               <h1>{story.title}</h1>
-              <div className="info">
-                <Length story={story} /> &nbsp;·&nbsp; <span className="summary__state">{story.state}</span>
-              </div>
+              <StoryInfo story={story} />
             </div>
             <div className="summary__description">
               <p>{plainText(story.synopsis)}</p>

@@ -126,6 +126,54 @@ h2 {
     sans-serif;
   color: var(--mute);
 }
+.story-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  span {
+    white-space: nowrap;
+  }
+}
+.status {
+  font-weight: 700;
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 0.4em;
+    vertical-align: 0.1em;
+  }
+  &--ongoing {
+    color: #165cad;
+  }
+  &--complete {
+    color: #176c42;
+  }
+  &--hiatus {
+    color: #994700;
+  }
+  &--abandoned {
+    color: #b32b38;
+  }
+  :root[data-dark] & {
+    &--ongoing {
+      color: #87bfff;
+    }
+    &--complete {
+      color: #7edba4;
+    }
+    &--hiatus {
+      color: #ffbc70;
+    }
+    &--abandoned {
+      color: #ff939b;
+    }
+  }
+}
 .cover {
   display: block;
   width: 116px;

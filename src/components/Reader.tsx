@@ -4,6 +4,7 @@ import { ArrowUp, ArrowRight, List } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { usePreference } from '@/preferences';
 import type { Details, Chapter } from '@/api/stories';
+import { Bookshelf } from './Bookshelf';
 import { Header } from './Header';
 import { Scene } from './Scene';
 import { Rating } from './Story';
@@ -159,6 +160,7 @@ export function Reader({ story, chapter }: { story: Details; chapter?: Chapter }
           </div>
         </Header>
       )}
+      {chapter && !quiet && <Bookshelf story={story} current={chapter.number} />}
       <main className="reader__page">
         <div className="reader__intro">
           {chapter ? (

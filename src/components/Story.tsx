@@ -33,11 +33,20 @@ const statuses = new Map([
   ['abandoned', 'Abandoned'],
 ]);
 
-export function StoryInfo({ story }: { story: Story }) {
+export function WordCount({ words }: { words: number | undefined }) {
+  if (words === undefined) return null;
+  return (
+    <span className="word-count">
+      {words.toLocaleString('en-AU')} {words === 1 ? 'word' : 'words'}
+    </span>
+  );
+}
+export function StoryInfo({ story, showWords = false }: { story: Story; showWords?: boolean }) {
   const status = statuses.get(story.state);
   return (
     <div className="info story-info">
       <span>{story.format === 'single' ? 'Single Chapter' : `${story.chapter_count} chapter${story.chapter_count === 1 ? '' : 's'}`}</span>
+      {showWords && <WordCount words={story.words} />}
       <span>{story.minutes} min</span>
       {status && <span className={`status status--${story.state}`}>{status}</span>}
     </div>

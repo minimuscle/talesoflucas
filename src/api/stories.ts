@@ -14,13 +14,20 @@ const story = z.object({
   format: z.enum(['single', 'multi']),
   adult: z.boolean(),
   chapter_count: z.number(),
+  words: z.number().int().nonnegative().optional(),
   minutes: z.number(),
   synopsis: z.string(),
   state: z.string(),
   updated: z.string(),
   cover: z.string().nullable(),
 });
-const chapter = z.object({ number: z.number().int().positive(), title: z.string(), minutes: z.number(), adult: z.boolean() });
+const chapter = z.object({
+  number: z.number().int().positive(),
+  title: z.string(),
+  words: z.number().int().nonnegative().optional(),
+  minutes: z.number(),
+  adult: z.boolean(),
+});
 const details = story.extend({ content: z.string().optional(), chapters: z.array(chapter) });
 const fullChapter = chapter.extend({
   content: z.string(),

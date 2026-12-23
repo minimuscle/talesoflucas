@@ -1,5 +1,121 @@
-.site {
-  &__main {
-    min-block-size: 100dvh;
+.masthead {
+  height: 76px;
+  padding: 0 5vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  z-index: 2;
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: var(--progress, 0%);
+    height: 2px;
+    background: var(--accent);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    510 24px Display,
+    serif;
+  letter-spacing: -0.8px;
+  min-height: 44px;
+  svg {
+    width: 32px;
+    color: var(--accent);
+  }
+  &:hover {
+    color: var(--accent);
+  }
+}
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 64px 24px;
+  text-align: center;
+  .theme {
+    position: absolute;
+    top: 16px;
+    right: 5vw;
+  }
+  section {
+    max-width: 420px;
+  }
+  .brand {
+    font-size: 26px;
+    margin-bottom: 32px;
+  }
+  h1 {
+    font-size: clamp(35px, 5vw, 45px);
+  }
+  p {
+    font:
+      400 19px/1.6 SerifText,
+      serif;
+    color: var(--mute);
+    margin: 15px auto;
+  }
+  &__enter,
+  &__leave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 290px);
+    margin: 24px auto 0;
+    min-height: 46px;
+  }
+  &__leave {
+    margin-top: 6px;
+    color: var(--mute);
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+@media (max-width: 650px) {
+  .masthead {
+    height: 62px;
+    padding: 0 9px 0 18px;
+    nav {
+      gap: 0;
+    }
+    nav button {
+      padding: 0;
+    }
+    &__link {
+      display: none;
+    }
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+    svg {
+      width: 25px;
+    }
   }
 }

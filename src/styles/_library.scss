@@ -1,0 +1,239 @@
+.library {
+  margin: 0 auto;
+  padding: 48px 0 70px;
+  width: min(1060px, 90%);
+  &__heading,
+  &__bar,
+  &__tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  &__heading {
+    gap: 22px;
+    h1 {
+      margin: 0;
+    }
+  }
+  &__bar {
+    border-bottom: 1px solid var(--line);
+    margin-top: 26px;
+  }
+  &__tabs {
+    gap: 24px;
+    button {
+      font-size: 15px;
+      font-weight: 550;
+      padding: 0 0 12px;
+      border-radius: 0;
+      color: var(--mute);
+      border-bottom: 2px solid transparent;
+      min-width: 0;
+      &:hover {
+        background: none;
+        color: var(--ink);
+      }
+      &[aria-pressed='true'] {
+        color: var(--ink);
+        border-bottom-color: var(--ink);
+      }
+    }
+  }
+  &__toggle {
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 8px;
+    gap: 5px;
+  }
+  &__books {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 54px;
+  }
+  &__empty,
+  output {
+    display: block;
+    padding: 30px 0;
+    button {
+      text-decoration: underline;
+    }
+  }
+}
+.search {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 0 16px;
+  height: 44px;
+  width: 270px;
+  background: var(--tint);
+  gap: 9px;
+  color: var(--mute);
+  input {
+    font: inherit;
+    color: var(--ink);
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    &::placeholder {
+      color: var(--mute);
+    }
+  }
+  &:focus-within {
+    outline: 2px solid var(--accent);
+  }
+}
+.story {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 26px 0;
+  &__copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  &:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font:
+      400 17px/1.4 SerifText,
+      serif;
+    color: var(--mute);
+    margin: 0 0 12px;
+  }
+}
+.filters {
+  background: var(--tint);
+  width: 100%;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 14px;
+  font-size: 14px;
+  select {
+    max-width: 100%;
+    font: inherit;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px;
+    min-height: 44px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+}
+@media (max-width: 980px) {
+  .library__books {
+    column-gap: 32px;
+  }
+  .story {
+    gap: 16px;
+    .cover {
+      width: 94px;
+    }
+    h2 {
+      font-size: 23px;
+    }
+    p {
+      font-size: 16px;
+    }
+  }
+}
+@media (max-width: 810px) {
+  .library__books {
+    grid-template-columns: 1fr;
+  }
+  .library__heading h1 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 650px) {
+  .library {
+    width: calc(100% - 40px);
+    padding: 27px 0 45px;
+    &__heading {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .search {
+      width: 100%;
+      font-size: 16px;
+    }
+    &__bar {
+      margin-top: 18px;
+    }
+    &__tabs {
+      gap: 17px;
+      button {
+        font-size: 13px;
+        padding-bottom: 4px;
+      }
+    }
+    &__toggle {
+      font-size: 13px;
+      padding: 0;
+      margin: 0 0 3px;
+    }
+  }
+  .story {
+    padding: 20px 0;
+    gap: 16px;
+    .cover {
+      width: 82px;
+    }
+    p {
+      -webkit-line-clamp: 2;
+      font-size: 15px;
+      line-height: 1.3;
+      margin-bottom: 7px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 4px 0 6px;
+    }
+  }
+  .filters {
+    gap: 10px;
+    padding: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .library__toggle span {
+    display: none;
+  }
+  .library__tabs {
+    gap: 14px;
+  }
+  .story {
+    gap: 12px;
+    .cover {
+      width: 72px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+  }
+}

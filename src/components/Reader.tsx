@@ -6,6 +6,7 @@ import { usePreference } from '@/preferences';
 import type { Details, Chapter } from '@/api/stories';
 import { Bookshelf } from './Bookshelf';
 import { Header } from './Header';
+import { ContentWarnings } from './ContentWarnings';
 import { Scene } from './Scene';
 import { Rating } from './Story';
 
@@ -179,9 +180,9 @@ export function Reader({ story, chapter }: { story: Details; chapter?: Chapter }
               : story.genres[0]?.name || 'Fiction'}
             {story.adult && <Rating />}
           </div>
-          {!chapter && story.warnings.length > 0 && <p className="info">Content warnings: {story.warnings.map((w) => w.name).join(', ')}</p>}
           <Scene />
         </div>
+        {!chapter && <ContentWarnings warnings={story.warnings} />}
         {chapter?.before && <Prose note html={chapter.before} />}
         <Prose html={(chapter?.content ?? story.content)?.trim() || (chapter ? 'This chapter has no text yet.' : 'This story has no text yet.')} />
         {chapter?.after && <Prose note html={chapter.after} />}

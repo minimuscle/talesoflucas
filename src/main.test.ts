@@ -21,6 +21,10 @@ test('gates the library, navigates serials and standalone stories, filters and c
       minutes: 50,
       synopsis: '<p>A fictional harbour</p>',
       state: 'ongoing',
+      warnings: [
+        { name: 'Strong language', slug: 'language' },
+        { name: 'Grief and loss', slug: 'grief' },
+      ],
       updated: '2026-01-01 00:00:00',
       cover: null,
     };
@@ -82,9 +86,12 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await vi.waitFor(() => expect(document.querySelector('.summary .status--ongoing')?.textContent).toBe('Ongoing'));
     expect(document.querySelector('.summary .story-info')?.textContent).toContain('12,346 words');
     expect(Array.from(document.querySelectorAll('.contents__chapter .word-count'), (node) => node.textContent)).toEqual(['12,345 words', '1 word']);
+    expect(document.querySelector('.summary .warnings h2')?.textContent).toBe('This story contains:');
+    expect(Array.from(document.querySelectorAll('.summary .warnings li'), (node) => node.textContent)).toEqual(['Strong language', 'Grief and loss']);
     await click('.contents__chapter');
     await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
     expect(document.querySelector('.prose script,.prose img')).toBeNull();
+    expect(document.querySelector('.warnings')).toBeNull();
     expect(document.querySelector('.bookshelf .cover')).toBeTruthy();
     expect(document.querySelector('.bookshelf__book')?.textContent).toContain('Test collection');
     expect(document.querySelector('.bookshelf [aria-current="page"]')?.textContent).toContain('Opening chapter');
@@ -96,6 +103,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await click('.library__tabs button:first-child');
     await click('a[href="/stories/other"]');
     await vi.waitFor(() => expect(document.body.textContent).toContain('This story has no text yet.'));
+    expect(document.querySelector('.warnings + .prose')).toBeTruthy();
     await click('.reader__back');
     await vi.waitFor(() => expect(document.querySelector('.library__toggle')).toBeTruthy());
     document.querySelector<HTMLButtonElement>('.library__toggle')!.click();

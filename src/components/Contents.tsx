@@ -4,6 +4,7 @@ import { usePreference } from '@/preferences';
 import type { Details } from '@/api/stories';
 import { Category, Cover, StoryInfo, WordCount, plainText } from './Story';
 import { Header } from './Header';
+import { ContentWarnings } from './ContentWarnings';
 
 export function Contents({ story }: { story: Details }) {
   const [last] = usePreference<number>(`last:${story.slug}`, 0);
@@ -27,7 +28,7 @@ export function Contents({ story }: { story: Details }) {
             </div>
             <div className="summary__description">
               <p>{plainText(story.synopsis)}</p>
-              {story.warnings.length > 0 && <p className="info">Content warnings: {story.warnings.map((w) => w.name).join(', ')}</p>}
+              <ContentWarnings warnings={story.warnings} />
               {start && (
                 <Link className="primary" to="/stories/$slug/$chapter" params={params(start.number)}>
                   {current ? `Resume chapter ${current.number}` : 'Start reading'} <ArrowRight size={18} />

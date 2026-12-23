@@ -17,13 +17,14 @@ test('gates the library, navigates serials and standalone stories, filters and c
       format: 'multi',
       adult: true,
       chapter_count: 3,
-      minutes: 25,
+      words: 12346,
+      minutes: 50,
       synopsis: '<p>A fictional harbour</p>',
       state: 'ongoing',
       updated: '2026-01-01 00:00:00',
       cover: null,
     };
-    const chapter = { number: 1, title: 'Opening chapter', minutes: 5, adult: true };
+    const chapter = { number: 1, title: 'Opening chapter', words: 12345, minutes: 50, adult: true };
     if (url.endsWith('/test/chapters/1'))
       return Response.json({
         ...chapter,
@@ -33,7 +34,8 @@ test('gates the library, navigates serials and standalone stories, filters and c
         next: null,
         previous: null,
       });
-    if (url.endsWith('/test')) return Response.json({ ...story, chapters: [chapter, { ...chapter, number: 3, title: 'Return' }] });
+    if (url.endsWith('/test'))
+      return Response.json({ ...story, chapters: [chapter, { ...chapter, number: 3, title: 'Return', words: 1, minutes: 1 }] });
     if (url.endsWith('/other'))
       return Response.json({
         ...story,
@@ -78,6 +80,8 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await click('.library__tabs button:last-child');
     await click('a[href="/stories/test"]');
     await vi.waitFor(() => expect(document.querySelector('.summary .status--ongoing')?.textContent).toBe('Ongoing'));
+    expect(document.querySelector('.summary .story-info')?.textContent).toContain('12,346 words');
+    expect(Array.from(document.querySelectorAll('.contents__chapter .word-count'), (node) => node.textContent)).toEqual(['12,345 words', '1 word']);
     await click('.contents__chapter');
     await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
     expect(document.querySelector('.prose script,.prose img')).toBeNull();

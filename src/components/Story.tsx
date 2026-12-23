@@ -26,12 +26,21 @@ export function Category({ story }: { story: Story }) {
     </div>
   );
 }
-export function Length({ story }: { story: Story }) {
+const statuses = new Map([
+  ['ongoing', 'Ongoing'],
+  ['complete', 'Completed'],
+  ['hiatus', 'Hiatus'],
+  ['abandoned', 'Abandoned'],
+]);
+
+export function StoryInfo({ story }: { story: Story }) {
+  const status = statuses.get(story.state);
   return (
-    <>
-      {story.format === 'single' ? 'Single Chapter' : `${story.chapter_count} chapter${story.chapter_count === 1 ? '' : 's'}`} &nbsp;·&nbsp;{' '}
-      {story.minutes} min
-    </>
+    <div className="info story-info">
+      <span>{story.format === 'single' ? 'Single Chapter' : `${story.chapter_count} chapter${story.chapter_count === 1 ? '' : 's'}`}</span>
+      <span>{story.minutes} min</span>
+      {status && <span className={`status status--${story.state}`}>{status}</span>}
+    </div>
   );
 }
 export function Unavailable() {

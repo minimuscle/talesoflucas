@@ -13,7 +13,11 @@ test('gates the library, navigates serials and standalone stories, filters and c
     const story = {
       title: 'Test collection',
       slug: 'test',
-      genres: [{ name: 'Mystery', slug: 'mystery' }],
+      genres: [
+        { name: 'Mystery', slug: 'mystery' },
+        { name: 'Romance', slug: 'romance' },
+        { name: 'Drama', slug: 'drama' },
+      ],
       format: 'multi',
       adult: true,
       chapter_count: 3,
@@ -65,6 +69,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await vi.waitFor(() => expect(document.body.textContent).toContain('Story library'));
     expect(sessionStorage.getItem('tol:access')).toContain('test-confirmation');
     await vi.waitFor(() => expect(document.querySelectorAll('.story')).toHaveLength(2));
+    expect(document.querySelector('.story .kicker')?.textContent).toContain('Mystery | Romance | Drama');
     expect(document.querySelector('.badge')?.textContent).toBe('18+');
     expect(document.querySelector('a[href="/stories/test"]')).toBeTruthy();
     expect(document.querySelector('.story .status--ongoing')?.textContent).toBe('Ongoing');
@@ -86,6 +91,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await vi.waitFor(() => expect(document.querySelector('.summary .status--ongoing')?.textContent).toBe('Ongoing'));
     expect(document.querySelector('.summary .story-info')?.textContent).toContain('12,346 words');
     expect(Array.from(document.querySelectorAll('.contents__chapter .word-count'), (node) => node.textContent)).toEqual(['12,345 words', '1 word']);
+    expect(document.querySelector('.summary .kicker')?.textContent).toContain('Mystery | Romance | Drama');
     expect(document.querySelector('.summary .warnings h2')?.textContent).toBe('This story contains:');
     expect(Array.from(document.querySelectorAll('.summary .warnings li'), (node) => node.textContent)).toEqual(['Strong language', 'Grief and loss']);
     await click('.contents__chapter');
@@ -103,6 +109,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await click('.library__tabs button:first-child');
     await click('a[href="/stories/other"]');
     await vi.waitFor(() => expect(document.body.textContent).toContain('This story has no text yet.'));
+    expect(document.querySelector('.reader__meta')?.textContent).toContain('Mystery | Romance | Drama');
     expect(document.querySelector('.warnings + .prose')).toBeTruthy();
     await click('.reader__back');
     await vi.waitFor(() => expect(document.querySelector('.library__toggle')).toBeTruthy());

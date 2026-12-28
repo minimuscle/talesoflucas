@@ -114,6 +114,11 @@ h2 {
   margin: 7px 0 8px;
   overflow-wrap: anywhere;
 }
+.kicker,
+.reader__meta {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .kicker {
   color: var(--accent);
   font-weight: 650;

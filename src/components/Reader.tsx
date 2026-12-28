@@ -8,7 +8,7 @@ import { Bookshelf } from './Bookshelf';
 import { Header } from './Header';
 import { ContentWarnings } from './ContentWarnings';
 import { Scene } from './Scene';
-import { Rating } from './Story';
+import { genreLabel, Rating } from './Story';
 
 function Prose({ html, note = false }: { html: string; note?: boolean }) {
   const clean = DOMPurify.sanitize(html, {
@@ -175,9 +175,7 @@ export function Reader({ story, chapter }: { story: Details; chapter?: Chapter }
           )}
           <h1>{chapter?.title ?? story.title}</h1>
           <div className="reader__meta">
-            {chapter
-              ? `Chapter ${story.chapters.findIndex((c) => c.number === chapter.number) + 1} of ${story.chapters.length}`
-              : story.genres[0]?.name || 'Fiction'}
+            {chapter ? `Chapter ${story.chapters.findIndex((c) => c.number === chapter.number) + 1} of ${story.chapters.length}` : genreLabel(story)}
             {story.adult && <Rating />}
           </div>
           <Scene />

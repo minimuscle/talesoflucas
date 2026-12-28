@@ -18,10 +18,13 @@ export function Rating() {
     </span>
   );
 }
+export function genreLabel(story: Story) {
+  return story.genres.map((genre) => genre.name).join(' | ') || 'Fiction';
+}
 export function Category({ story }: { story: Story }) {
   return (
     <div className="kicker">
-      {story.genres[0]?.name || 'Fiction'}
+      {genreLabel(story)}
       {story.adult && <Rating />}
     </div>
   );

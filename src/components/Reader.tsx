@@ -181,9 +181,11 @@ export function Reader({ story, chapter }: { story: Details; chapter?: Chapter }
           <Scene />
         </div>
         {!chapter && <ContentWarnings warnings={story.warnings} />}
+        {(!chapter || chapter.number === story.chapters[0]?.number) && story.before.trim() && <Prose note html={story.before} />}
         {chapter?.before && <Prose note html={chapter.before} />}
         <Prose html={(chapter?.content ?? story.content)?.trim() || (chapter ? 'This chapter has no text yet.' : 'This story has no text yet.')} />
         {chapter?.after && <Prose note html={chapter.after} />}
+        {(!chapter || chapter.number === story.chapters.at(-1)?.number) && story.after.trim() && <Prose note html={story.after} />}
         <footer className="reader__footer">
           {chapter?.previous ? (
             <Link to="/stories/$slug/$chapter" params={neighbour(chapter.previous)}>

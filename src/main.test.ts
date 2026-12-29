@@ -31,15 +31,17 @@ test('gates the library, navigates serials and standalone stories, filters and c
       ],
       updated: '2026-01-01 00:00:00',
       cover: null,
+      before: '<p>Story intro</p><script>bad()</script>',
+      after: '<p>Story end</p>',
     };
     const chapter = { number: 1, title: 'Opening chapter', words: 12345, minutes: 50, adult: true };
     if (url.endsWith('/test/chapters/1'))
       return Response.json({
         ...chapter,
         content: '<p>On the shore.</p><script>bad()</script><img src="/leak">',
-        before: '',
-        after: '',
-        next: null,
+        before: 'Chapter intro',
+        after: 'Chapter end',
+        next: 3,
         previous: null,
       });
     if (url.endsWith('/test'))
@@ -98,6 +100,7 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await vi.waitFor(() => expect(document.body.textContent).toContain('On the shore.'));
     expect(document.querySelector('.prose script,.prose img')).toBeNull();
     expect(document.querySelector('.warnings')).toBeNull();
+    expect(Array.from(document.querySelectorAll('.reader__note'), (n) => n.textContent)).toEqual(['Story intro', 'Chapter intro', 'Chapter end']);
     expect(document.querySelector('.bookshelf .cover')).toBeTruthy();
     expect(document.querySelector('.bookshelf__book')?.textContent).toContain('Test collection');
     expect(document.querySelector('.bookshelf [aria-current="page"]')?.textContent).toContain('Opening chapter');
@@ -110,7 +113,8 @@ test('gates the library, navigates serials and standalone stories, filters and c
     await click('a[href="/stories/other"]');
     await vi.waitFor(() => expect(document.body.textContent).toContain('This story has no text yet.'));
     expect(document.querySelector('.reader__meta')?.textContent).toContain('Mystery | Romance | Drama');
-    expect(document.querySelector('.warnings + .prose')).toBeTruthy();
+    expect(document.querySelector('.warnings + .reader__note + .prose + .reader__note')).toBeTruthy();
+    expect(Array.from(document.querySelectorAll('.reader__note'), (n) => n.textContent)).toEqual(['Story intro', 'Story end']);
     await click('.reader__back');
     await vi.waitFor(() => expect(document.querySelector('.library__toggle')).toBeTruthy());
     document.querySelector<HTMLButtonElement>('.library__toggle')!.click();

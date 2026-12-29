@@ -28,7 +28,12 @@ const chapter = z.object({
   minutes: z.number(),
   adult: z.boolean(),
 });
-const details = story.extend({ content: z.string().optional(), chapters: z.array(chapter) });
+const details = story.extend({
+  before: z.string().default(''),
+  after: z.string().default(''),
+  content: z.string().optional(),
+  chapters: z.array(chapter),
+});
 const fullChapter = chapter.extend({
   content: z.string(),
   before: z.string(),
